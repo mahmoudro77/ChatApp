@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { MdAttachFile, MdDone, MdDoneAll, MdSend } from 'react-icons/md';
 
 export default function ChatWindow({
   userId,
@@ -11,6 +12,7 @@ export default function ChatWindow({
   onLoadOlder,
   hasMoreOlder,
   loadingOlder,
+  loadingMessages,
 }) {
   const listRef = useRef(null);
   const endRef = useRef(null);
@@ -20,6 +22,42 @@ export default function ChatWindow({
     if (!room) return '';
     return room.roomType === 'private' ? room.otherUser?.username || 'Private Chat' : room.name;
   }, [room]);
+
+  const privatePresence = useMemo(() => {
+    if (!room || room.roomType !== 'private') return '';
+    if (room.otherUser?.isOnline) return 'online';
+    if (!room.otherUser?.lastSeen) return 'offline';
+    return `last seen ${new Date(room.otherUser.lastSeen).toLocaleString()}`;
+  }, [room]);
+
+  function getMessageStatus(msg) {
+    if (msg.readAt || msg.status === 'read') {
+      return { label: 'Seen', Icon: MdDoneAll, className: 'is-read' };
+    }
+    if (msg.deliveredAt || msg.status === 'delivered') {
+      return { label: 'Delivered', Icon: MdDoneAll, className: 'is-delivered' };
+    }
+    return { label: 'Sent', Icon: MdDone, className: 'is-sent' };
+  }
+
+  function getSenderName(msg) {
+    return msg?.sender?.username || 'Unknown user';
+  }
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const ids = new Set();
+    const dupes = [];
+    for (const msg of messages) {
+      if (!msg?.id) continue;
+      if (ids.has(msg.id)) dupes.push(msg.id);
+      ids.add(msg.id);
+    }
+    if (dupes.length) {
+      // eslint-disable-next-line no-console
+      console.warn('Duplicate message IDs detected:', dupes);
+    }
+  }, [messages]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -82,46 +120,80 @@ export default function ChatWindow({
   }
 
   return (
-    <div className="flex flex-col h-full bg-white">
-      <div className="border-b px-4 py-3 flex items-center justify-between">
-        <div className="min-w-0">
-          <div className="font-semibold truncate">{title || 'Select a room'}</div>
+    <div className="chat-window">
+      <div className="chat-header">
+        <div className="chat-header-main">
+          <div className="chat-title">{title || 'Select a room'}</div>
           {typingUser?.username ? (
-            <div className="text-xs text-gray-500">
+            <div className="chat-typing">
               {typingUser.username} is typing...
             </div>
           ) : null}
         </div>
         {room?.roomType === 'private' ? (
-          <div className="text-xs text-gray-500">
-            {room.otherUser?.isOnline ? 'online' : 'offline'}
+          <div className="chat-presence">
+            {privatePresence}
           </div>
         ) : null}
       </div>
 
-      <div ref={listRef} className="flex-1 overflow-y-auto p-4 space-y-2 bg-gray-50">
-        {!room ? <div className="text-center text-gray-500 mt-10">Pick a room on the left</div> : null}
-        {messages.map((msg) => {
+      <div ref={listRef} className="messages-list">
+        {!room ? <div className="chat-empty">Pick a room on the left</div> : null}
+        {room && loadingMessages ? (
+          <div className="messages-skeleton" aria-hidden="true">
+            <div className="message-row">
+              <div className="message-bubble-skeleton">
+                <div className="skeleton skeleton-line skeleton-line-main" />
+                <div className="skeleton skeleton-line" />
+              </div>
+            </div>
+            <div className="message-row mine">
+              <div className="message-bubble-skeleton mine">
+                <div className="skeleton skeleton-line skeleton-line-main" />
+                <div className="skeleton skeleton-line" />
+              </div>
+            </div>
+            <div className="message-row">
+              <div className="message-bubble-skeleton">
+                <div className="skeleton skeleton-line skeleton-line-main" />
+                <div className="skeleton skeleton-line" />
+              </div>
+            </div>
+          </div>
+        ) : null}
+        {!loadingMessages && messages.map((msg) => {
           const mine = msg.sender?.id === userId;
+          const status = getMessageStatus(msg);
+          const senderName = getSenderName(msg);
           return (
-            <div key={msg.id} className={mine ? 'flex justify-end' : 'flex justify-start'}>
+            <div key={msg.id} className={mine ? 'message-row mine' : 'message-row'}>
               <div
                 className={[
-                  'max-w-[70%] rounded-2xl px-3 py-2 break-words',
-                  mine ? 'bg-purple-600 text-white' : 'bg-white border text-gray-900',
+                  'message-bubble',
+                  mine ? 'mine' : 'theirs',
                 ].join(' ')}
               >
-                {msg.type === 'text' ? <div className="whitespace-pre-wrap">{msg.text}</div> : null}
+                {!mine ? <div className="message-sender">{senderName}</div> : null}
+                {msg.type === 'text' ? <div className="message-text">{msg.text}</div> : null}
                 {msg.type === 'image' ? (
-                  <img className="max-w-[260px] rounded-xl" src={msg.mediaUrl} alt="" />
+                  <img className="message-image" src={msg.mediaUrl} alt="" />
                 ) : null}
                 {msg.type === 'file' ? (
-                  <a className="underline break-all" href={msg.mediaUrl} target="_blank" rel="noreferrer">
+                  <a className="message-file" href={msg.mediaUrl} target="_blank" rel="noreferrer">
                     {msg.mediaName || 'Download file'}
                   </a>
                 ) : null}
-                <div className={mine ? 'text-[11px] opacity-80 mt-1' : 'text-[11px] text-gray-500 mt-1'}>
+                <div className={[ 'message-meta', mine ? 'mine' : '' ].join(' ')}>
                   {new Date(msg.createdAt).toLocaleTimeString()}
+                  {mine ? (
+                    <>
+                      {' • '}
+                      <span className={[ 'message-status', status.className ].join(' ')} title={status.label}>
+                        <status.Icon className="status-icon" aria-hidden="true" />
+                        <span className="sr-only">{status.label}</span>
+                      </span>
+                    </>
+                  ) : ''}
                 </div>
               </div>
             </div>
@@ -130,11 +202,11 @@ export default function ChatWindow({
         <div ref={endRef} />
       </div>
 
-      <div className="border-t p-3 bg-white">
-        <form onSubmit={handleSend} className="flex gap-2 items-center">
+      <div className="chat-composer-wrap">
+        <form onSubmit={handleSend} className="chat-composer">
           <input
             name="message"
-            className="flex-1 border rounded-full px-4 py-2"
+            className="chat-input"
             placeholder="Type a message..."
             value={draft}
             onChange={(e) => {
@@ -159,17 +231,21 @@ export default function ChatWindow({
 
           <button
             type="button"
-            className="px-3 py-2 rounded-full bg-gray-100 hover:bg-gray-200"
+            className="icon-button"
             onClick={() => fileInputRef.current?.click()}
+            title="Upload file"
+            aria-label="Upload file"
           >
-            Upload
+            <MdAttachFile className="btn-icon" aria-hidden="true" />
+            <span>Upload</span>
           </button>
 
-          <button type="submit" className="px-4 py-2 rounded-full bg-purple-600 text-white hover:bg-purple-700">
-            Send
+          <button type="submit" className="send-button" title="Send message" aria-label="Send message">
+            <MdSend className="btn-icon" aria-hidden="true" />
+            <span>Send</span>
           </button>
         </form>
-        {loadingOlder ? <div className="text-xs text-gray-500 mt-2">Loading more...</div> : null}
+        {loadingOlder ? <div className="loading-older">Loading more...</div> : null}
       </div>
     </div>
   );

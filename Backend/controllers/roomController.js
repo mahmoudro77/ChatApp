@@ -109,6 +109,9 @@ async function getRoomMessages(req, res) {
       mediaUrl: m.mediaUrl || '',
       mediaName: m.mediaName || '',
       createdAt: m.createdAt,
+      deliveredAt: m.deliveredAt || null,
+      readAt: m.readAt || null,
+      status: m.readAt ? 'read' : m.deliveredAt ? 'delivered' : 'sent',
     }));
 
   return res.json({

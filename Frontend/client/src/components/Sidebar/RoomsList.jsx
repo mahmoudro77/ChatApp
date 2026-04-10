@@ -1,6 +1,22 @@
-export default function RoomsList({ rooms, currentRoomId, onSelectRoom, unreadByRoom }) {
+export default function RoomsList({ rooms, currentRoomId, onSelectRoom, unreadByRoom, loading }) {
+  if (loading) {
+    return (
+      <div className="rooms-list" aria-hidden="true">
+        {Array.from({ length: 5 }).map((_, idx) => (
+          <div key={`room-skeleton-${idx}`} className="room-item room-item-skeleton">
+            <div className="skeleton skeleton-avatar" />
+            <div className="room-meta">
+              <div className="skeleton skeleton-line skeleton-line-main" />
+              <div className="skeleton skeleton-line" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-1">
+    <div className="rooms-list">
       {rooms.map((room) => {
         const isActive = room.id === currentRoomId;
         const unread = unreadByRoom?.[room.id] || 0;
@@ -15,34 +31,31 @@ export default function RoomsList({ rooms, currentRoomId, onSelectRoom, unreadBy
           <button
             key={room.id}
             onClick={() => onSelectRoom(room)}
-            className={[
-              'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition',
-              isActive ? 'bg-purple-600 text-white' : 'hover:bg-purple-50',
-            ].join(' ')}
+            className={[ 'room-item', isActive ? 'is-active' : '' ].join(' ')}
             type="button"
           >
-            <div className="relative">
+            <div className="room-avatar-wrap">
               {avatar ? (
                 <img
                   src={avatar}
                   alt=""
-                  className="w-10 h-10 rounded-full object-cover border"
+                  className="avatar"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-full bg-gray-200 border flex items-center justify-center text-gray-700">
+                <div className="avatar avatar-fallback">
                   {title?.slice(0, 1)?.toUpperCase() || '?'}
                 </div>
               )}
               {unread > 0 ? (
-                <div className={['absolute -top-1 -right-1 text-xs rounded-full px-2 py-0.5', isActive ? 'bg-white text-purple-700' : 'bg-purple-600 text-white'].join(' ')}>
+                <div className={[ 'room-unread', isActive ? 'is-active' : '' ].join(' ')}>
                   {unread > 99 ? '99+' : unread}
                 </div>
               ) : null}
             </div>
 
-            <div className="flex-1 min-w-0">
-              <div className="font-medium truncate">{title}</div>
-              <div className={['text-xs opacity-80 truncate', isActive ? 'text-white' : 'text-gray-500'].join(' ')}>
+            <div className="room-meta">
+              <div className="room-title">{title}</div>
+              <div className={[ 'room-subtitle', isActive ? 'is-active' : '' ].join(' ')}>
                 {subtitle}
               </div>
             </div>

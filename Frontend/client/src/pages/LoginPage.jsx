@@ -20,27 +20,27 @@ export default function LoginPage({ onLogin, onGoRegister }) {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md bg-white shadow rounded p-6">
-        <h1 className="text-2xl font-semibold mb-1">Login</h1>
-        <p className="text-sm text-gray-500 mb-4">ادخل لحسابك</p>
+    <div className="auth-shell">
+      <div className="auth-card">
+        <h1 className="auth-title">Login</h1>
+        <p className="auth-subtitle">ادخل لحسابك</p>
 
-        <form onSubmit={submit} className="space-y-3">
-          <div>
-            <label className="text-sm text-gray-700">Username</label>
+        <form onSubmit={submit} className="auth-form">
+          <div className="field-wrap">
+            <label className="field-label">Username</label>
             <input
-              className="w-full border rounded px-3 py-2"
+              className="field-input"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="username"
               required
             />
           </div>
-          <div>
-            <label className="text-sm text-gray-700">Password</label>
+          <div className="field-wrap">
+            <label className="field-label">Password</label>
             <input
               type="password"
-              className="w-full border rounded px-3 py-2"
+              className="field-input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••"
@@ -48,19 +48,19 @@ export default function LoginPage({ onLogin, onGoRegister }) {
             />
           </div>
 
-          {error ? <div className="text-sm text-red-600">{error}</div> : null}
+          {error ? <div className="auth-error">{error}</div> : null}
 
           <button
             disabled={loading}
-            className="w-full bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white py-2 rounded"
+            className="primary-button"
           >
             {loading ? 'Loading...' : 'Login'}
           </button>
         </form>
 
-        <div className="mt-4 text-sm text-gray-600">
+        <div className="auth-switch">
           ليس لديك حساب؟{' '}
-          <button className="text-purple-600 hover:underline" onClick={onGoRegister} type="button">
+          <button className="text-link" onClick={onGoRegister} type="button">
             Create account
           </button>
         </div>

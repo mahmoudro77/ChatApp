@@ -1,93 +1,105 @@
-# 💬 ChatApp - Real-Time Chat Application
+# ChatApp
 
-A modern web application for real-time messaging with support for chat rooms, file and image sharing, built with the latest web technologies.
-
----
-
-## ✨ Key Features
-
-* 🔐 **Secure Authentication**: Sign up and log in with password encryption using bcryptjs
-* 💬 **Real-Time Messaging**: Instant messaging using WebSocket
-* 🏠 **Chat Rooms**: Create and manage multiple chat rooms
-* 👥 **User Management**: Display users and their online status
-* 📸 **File & Image Sharing**: Upload and share files and images
-* ⌨️ **Typing Indicator**: See when other users are typing
-* 🔒 **Security**: Protection using Helmet and Rate Limiting
-* 🔄 **Real-Time Sync**: Instant updates for messages and user status
+Arabic and English documentation for the same project is provided below.
 
 ---
 
-## 🛠️ Technology Stack
+## English
 
-### Backend
+### Overview
 
-* **Express.js** - Web framework
-* **Socket.io** - Real-time communication
-* **MongoDB** - NoSQL database
-* **Mongoose** - Data modeling
-* **JWT** - Authentication
-* **bcryptjs** - Password hashing
-* **Multer** - File uploads
-* **Zod** - Validation
-* **Helmet** - Security
-* **CORS** - Cross-origin support
+ChatApp is a real-time full-stack chat application built with:
 
-### Frontend
+- Backend: Node.js + Express + Socket.IO + MongoDB
+- Frontend: React + Vite
 
-* **React 19** - UI library
-* **Vite** - Build tool
-* **Socket.io Client** - Real-time connection
-* **CSS** - Styling
+The app supports public rooms, private chats, online/offline presence, typing indicators, file uploads, and message states in private chats (sent/delivered/read).
 
----
+### Current Features
 
-## 📋 Requirements
+- User registration and login using JWT.
+- Automatic seeding of public rooms on first run (Room 1, Room 2, Room 3).
+- Create or fetch a private room between two users.
+- Real-time text, image, and file messaging.
+- Live presence updates.
+- Typing indicator events.
+- Message state tracking in private chats: sent -> delivered -> read.
+- Incremental loading (pagination) for older messages.
+- Attachment upload support for image/*, application/pdf, and text/* up to 10MB.
+- Basic security via Helmet, CORS, Rate Limiting, and Zod validation.
 
-* Node.js (v14 or higher)
-* npm or yarn
-* MongoDB (local or cloud)
+### Tech Stack
 
----
+Backend:
 
-## 🚀 Installation & Setup
+- express
+- socket.io
+- mongoose
+- jsonwebtoken
+- bcryptjs
+- multer
+- zod
+- helmet
+- express-rate-limit
+- cors
 
-### 1. Clone the Repository
+Frontend:
 
-```bash
-git clone <repository-url>
-cd ChatApp
+- react
+- vite
+- socket.io-client
+- react-icons
+
+### Project Structure
+
+```text
+ChatApp/
+├─ Backend/
+│  ├─ index.js
+│  ├─ app.js
+│  ├─ server.js
+│  ├─ controllers/
+│  ├─ middlewares/
+│  ├─ models/
+│  ├─ routes/
+│  ├─ socket/
+│  ├─ utils/
+│  └─ uploads/
+└─ Frontend/
+   └─ client/
+      ├─ src/components/
+      ├─ src/hooks/
+      ├─ src/pages/
+      └─ ...
 ```
 
-### 2. Environment Configuration
+### Requirements
 
-<details>
-<summary><b>Backend .env</b></summary>
+- Node.js 18+
+- npm
+- MongoDB (local or Atlas)
 
-Create a `.env` file in the `Backend` folder:
+### Environment Setup
+
+Create a .env file inside Backend:
 
 ```env
 PORT=5000
-MONGODB_URI=mongodb://localhost:27017/chatapp
+MONGODB_URI=mongodb://127.0.0.1:27017/chatapp
 CLIENT_ORIGIN=http://localhost:5173
-JWT_SECRET=your-secret-key-here
-UPLOAD_DIR=./uploads
+JWT_SECRET=change_this_secret
+UPLOAD_DIR=uploads
 ```
 
-</details>
+Notes:
 
-<details>
-<summary><b>Frontend .env (Optional)</b></summary>
+- MONGODB_URI is required for server startup.
+- If JWT_SECRET is missing, a development fallback value is used.
+- The frontend currently uses a hardcoded API base URL: http://localhost:5000.
 
-Create a `.env` file in the `Frontend/client` folder if needed:
+### Local Run
 
-```env
-VITE_API_URL=http://localhost:5000
-VITE_SOCKET_URL=http://localhost:5000
-```
-
-</details>
-
-### 3. Run Backend
+1) Start Backend
 
 ```bash
 cd Backend
@@ -95,9 +107,7 @@ npm install
 npm start
 ```
 
-Server runs at: `http://localhost:5000`
-
-### 4. Run Frontend
+2) Start Frontend
 
 ```bash
 cd Frontend/client
@@ -105,231 +115,283 @@ npm install
 npm run dev
 ```
 
-App runs at: `http://localhost:5173`
+Default URLs:
+
+- Backend: http://localhost:5000
+- Frontend: http://localhost:5173
+
+### REST API
+
+Auth:
+
+- POST /api/auth/register
+- POST /api/auth/login
+
+Users:
+
+- GET /api/users/me
+- GET /api/users/users
+
+Rooms:
+
+- GET /api/rooms
+- GET /api/rooms/private/:otherUserId
+- GET /api/rooms/:roomId/messages?limit=20&before=<ISO_DATE>
+
+Uploads:
+
+- POST /api/uploads
+  - Content-Type: multipart/form-data
+  - Field name: file
+
+### Socket.IO Events
+
+Client -> Server:
+
+- joinRoom { roomId }
+- typing { roomId, isTyping }
+- sendMessage { roomId, type, text?, mediaUrl?, mediaName?, clientMessageId? }
+- markDelivered { roomId, messageId }
+- markRead { roomId, messageId? }
+
+Server -> Client:
+
+- presenceUpdate
+- typing
+- messageAccepted
+- receiveMessage
+- messageStatusUpdated
+- messageError
+
+### Security and Limits
+
+- JWT for REST and socket authentication.
+- bcrypt hashing for passwords.
+- Helmet for secure headers.
+- Global API rate limit: 500 requests / 15 minutes.
+- Auth route rate limit: 30 requests / 15 minutes.
+- Internal socket rate limiting for message sending and typing events.
+- File type and upload size constraints (up to 10MB).
+
+### Useful Commands
+
+Backend:
+
+- npm start
+
+Frontend:
+
+- npm run dev
+- npm run build
+- npm run preview
+- npm run lint
+
+### Development Notes
+
+- Backend/server.js is a backward-compatible entrypoint that forwards to Backend/index.js.
+- Public rooms are auto-seeded when missing.
+- delivered/read states are actively used for private chats.
+
+### Suggested Next Improvements
+
+- Move API and socket URLs to frontend environment variables using VITE_*.
+- Add unit and integration tests.
+- Improve end-user error feedback in UI.
+- Add message search and richer notification flows.
 
 ---
 
-## 📁 Project Structure
+## العربية
 
-### Backend
+### نظرة عامة
 
-```
-Backend/
-├── app.js                 # Express app setup
-├── index.js               # Entry point
-├── server.js              # HTTP & Socket.io setup
-├── package.json
-│
-├── controllers/           # Business logic
-│   ├── authController.js
-│   ├── userController.js
-│   ├── roomController.js
-│   └── uploadController.js
-│
-├── models/                # Database models
-│   ├── User.js
-│   ├── Room.js
-│   └── Message.js
-│
-├── routes/                # API routes
-│   ├── authRoutes.js
-│   ├── userRoutes.js
-│   ├── roomRoutes.js
-│   └── uploadRoutes.js
-│
-├── middlewares/
-│   └── authMiddleware.js
-│
-├── socket/
-│   └── socket.js
-│
-├── utils/
-│   ├── config.js
-│   ├── jwt.js
-│   └── seedRooms.js
-│
-└── uploads/
-```
+ChatApp هو تطبيق دردشة لحظي Full-Stack مبني باستخدام:
 
-### Frontend
+- Backend: Node.js + Express + Socket.IO + MongoDB
+- Frontend: React + Vite
 
-```
-Frontend/client/
-├── package.json
-├── vite.config.js
-├── eslint.config.js
-│
-└── src/
-    ├── main.jsx
-    ├── App.jsx
-    ├── index.css
-    │
-    ├── pages/
-    │   ├── LoginPage.jsx
-    │   ├── RegisterPage.jsx
-    │   └── ChatPage.jsx
-    │
-    ├── components/
-    │   ├── Chat/
-    │   │   └── ChatWindow.jsx
-    │   └── Sidebar/
-    │       ├── RoomsList.jsx
-    │       └── UsersList.jsx
-    │
-    ├── hooks/
-    │   └── useAuth.js
-    │
-    └── assets/
+يدعم التطبيق الغرف العامة والمحادثات الخاصة، حالة التواجد (Online/Offline)، مؤشرات الكتابة، رفع الملفات، وحالات الرسائل في الخاص (sent/delivered/read).
+
+### المزايا الحالية
+
+- تسجيل مستخدم جديد وتسجيل الدخول باستخدام JWT.
+- إنشاء غرف عامة تلقائيا عند أول تشغيل (Room 1, Room 2, Room 3).
+- إنشاء أو جلب غرفة خاصة بين مستخدمين.
+- إرسال رسائل نصية وصور وملفات لحظيا.
+- عرض حالة التواجد وتحديثها فوريا.
+- مؤشر الكتابة أثناء الكتابة.
+- تتبع حالة الرسائل في المحادثات الخاصة: sent ثم delivered ثم read.
+- جلب الرسائل بشكل تدريجي (Pagination) للرسائل الأقدم.
+- رفع مرفقات بصيغ image/* أو application/pdf أو text/* حتى 10MB.
+- حماية أساسية عبر Helmet و CORS و Rate Limiting والتحقق عبر Zod.
+
+### التقنيات
+
+Backend:
+
+- express
+- socket.io
+- mongoose
+- jsonwebtoken
+- bcryptjs
+- multer
+- zod
+- helmet
+- express-rate-limit
+- cors
+
+Frontend:
+
+- react
+- vite
+- socket.io-client
+- react-icons
+
+### هيكل المشروع
+
+```text
+ChatApp/
+├─ Backend/
+│  ├─ index.js
+│  ├─ app.js
+│  ├─ server.js
+│  ├─ controllers/
+│  ├─ middlewares/
+│  ├─ models/
+│  ├─ routes/
+│  ├─ socket/
+│  ├─ utils/
+│  └─ uploads/
+└─ Frontend/
+   └─ client/
+      ├─ src/components/
+      ├─ src/hooks/
+      ├─ src/pages/
+      └─ ...
 ```
 
----
+### المتطلبات
 
-## 🔌 API Endpoints
+- Node.js 18+
+- npm
+- MongoDB (محلي أو Atlas)
 
-### Authentication
+### إعداد البيئة
 
-```
-POST   /auth/register    - Register user
-POST   /auth/login       - Login user
-```
+أنشئ ملف .env داخل Backend:
 
-### Users
-
-```
-GET    /users
-GET    /users/:id
-PUT    /users/:id
-```
-
-### Rooms
-
-```
-GET    /rooms
-POST   /rooms
-GET    /rooms/:id
-PUT    /rooms/:id
-DELETE /rooms/:id
+```env
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/chatapp
+CLIENT_ORIGIN=http://localhost:5173
+JWT_SECRET=change_this_secret
+UPLOAD_DIR=uploads
 ```
 
-### Upload
+ملاحظات:
 
-```
-POST   /upload
-```
+- MONGODB_URI مطلوب لتشغيل السيرفر.
+- إذا لم يتم ضبط JWT_SECRET فهناك قيمة افتراضية للتطوير فقط.
+- الواجهة حاليا تستخدم عنوان API ثابتا داخل الكود: http://localhost:5000.
 
----
+### التشغيل المحلي
 
-## 🔄 Socket.io Events
-
-### Client → Server
-
-```javascript
-'sendMessage'
-'typing'
-'userOnline'
-'userOffline'
-```
-
-### Server → Client
-
-```javascript
-'receiveMessage'
-'userTyping'
-'usersUpdated'
-'onlineUsers'
-```
-
----
-
-## 🔐 Security Features
-
-* JWT authentication
-* Password hashing (bcryptjs)
-* Rate limiting
-* CORS protection
-* Helmet security headers
-
----
-
-## 📝 Environment Variables
-
-| Variable      | Description  | Example                                        |
-| ------------- | ------------ | ---------------------------------------------- |
-| PORT          | Server port  | 5000                                           |
-| MONGODB_URI   | Database URL | mongodb://localhost:27017/chatapp              |
-| CLIENT_ORIGIN | Frontend URL | [http://localhost:5173](http://localhost:5173) |
-| JWT_SECRET    | Secret key   | your-secret-key                                |
-| UPLOAD_DIR    | Upload path  | ./uploads                                      |
-
----
-
-## 🐛 Troubleshooting
-
-**MongoDB not connecting**
-→ Make sure MongoDB is running and URI is correct
-
-**Frontend can't reach backend**
-→ Check `.env` variables
-
-**Socket.io not working**
-→ Make sure port 5000 is free
-
----
-
-## 📚 Commands
-
-### Backend
+1) تشغيل Backend
 
 ```bash
+cd Backend
+npm install
 npm start
-npm run dev
 ```
 
-### Frontend
+2) تشغيل Frontend
 
 ```bash
+cd Frontend/client
+npm install
 npm run dev
-npm run build
-npm run preview
-npm run lint
 ```
 
----
+العناوين الافتراضية:
 
-## 🤝 Contributing
+- Backend: http://localhost:5000
+- Frontend: http://localhost:5173
 
-1. Fork the project
-2. Create a branch (`feature/YourFeature`)
-3. Commit changes
-4. Push to GitHub
-5. Open a Pull Request
+### REST API
 
----
+Auth:
 
-## 📄 License
+- POST /api/auth/register
+- POST /api/auth/login
 
-ISC License (see LICENSE file)
+Users:
 
----
+- GET /api/users/me
+- GET /api/users/users
 
-## 📞 Support
+Rooms:
 
-* Open an issue
-* Contact via email
+- GET /api/rooms
+- GET /api/rooms/private/:otherUserId
+- GET /api/rooms/:roomId/messages?limit=20&before=<ISO_DATE>
 
----
+Uploads:
 
-## 🚀 Future Enhancements
+- POST /api/uploads
+  - نوع الطلب: multipart/form-data
+  - اسم الحقل: file
 
-* Message search
-* Private chats & groups
-* Emojis
-* Notifications
-* Voice/video calls
-* Dark mode
-* Mobile app
+### Socket.IO Events
 
----
+Client -> Server:
 
-**Last Updated:** March 2026
-**Status:** 🟢 Active Development
+- joinRoom { roomId }
+- typing { roomId, isTyping }
+- sendMessage { roomId, type, text?, mediaUrl?, mediaName?, clientMessageId? }
+- markDelivered { roomId, messageId }
+- markRead { roomId, messageId? }
+
+Server -> Client:
+
+- presenceUpdate
+- typing
+- messageAccepted
+- receiveMessage
+- messageStatusUpdated
+- messageError
+
+### الأمان والحدود
+
+- JWT لحماية REST API والـ Socket.
+- bcrypt لتشفير كلمات المرور.
+- Helmet لهيدرات الأمان.
+- Rate limit عام على API: 500 طلب لكل 15 دقيقة.
+- Rate limit مخصص لمسارات المصادقة: 30 طلب لكل 15 دقيقة.
+- Rate limit داخلي في Socket لإرسال الرسائل والـ typing.
+- تقييد أنواع الملفات المرفوعة وحجمها حتى 10MB.
+
+### أوامر مهمة
+
+Backend:
+
+- npm start
+
+Frontend:
+
+- npm run dev
+- npm run build
+- npm run preview
+- npm run lint
+
+### ملاحظات تطوير
+
+- Backend/server.js موجود للتوافق ويعيد التوجيه إلى Backend/index.js.
+- الغرف العامة يتم Seed لها تلقائيا إذا لم تكن موجودة.
+- delivered/read مطبقة فعليا على المحادثات الخاصة.
+
+### تحسينات مستقبلية مقترحة
+
+- استخدام VITE_* في الواجهة لتحديد API و Socket URLs من البيئة.
+- إضافة اختبارات unit و integration.
+- تحسين رسائل الأخطاء للمستخدم النهائي.
+- إضافة بحث داخل الرسائل وإشعارات متقدمة.

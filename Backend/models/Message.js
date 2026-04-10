@@ -8,11 +8,14 @@ const MessageSchema = new mongoose.Schema(
     text: { type: String, default: '' },
     mediaUrl: { type: String, default: '' },
     mediaName: { type: String, default: '' },
+    deliveredAt: { type: Date, default: null, index: true },
+    readAt: { type: Date, default: null, index: true },
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 );
 
 MessageSchema.index({ roomId: 1, createdAt: 1 });
+MessageSchema.index({ roomId: 1, senderId: 1, readAt: 1, createdAt: 1 });
 
 module.exports = mongoose.model('Message', MessageSchema);
 
