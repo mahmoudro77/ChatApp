@@ -20,9 +20,9 @@
   --text-soft: #617084;
   --text-inverse: #f8fbff;
 
-  --accent: #3f7ea9;
-  --accent-strong: #2e698f;
-  --accent-soft: rgba(63, 126, 169, 0.12);
+  --accent: #d14b5a;
+  --accent-strong: #b53a48;
+  --accent-soft: rgba(209, 75, 90, 0.14);
 
   --danger: #b55456;
 
@@ -47,9 +47,9 @@
     --text-soft: #9cafc5;
     --text-inverse: #f2f8ff;
 
-    --accent: #6db6df;
-    --accent-strong: #8ac8ea;
-    --accent-soft: rgba(109, 182, 223, 0.16);
+    --accent: #ef6a76;
+    --accent-strong: #d95461;
+    --accent-soft: rgba(239, 106, 118, 0.18);
 
     --danger: #f1898b;
 
@@ -74,9 +74,9 @@
   --text-soft: #9cafc5;
   --text-inverse: #f2f8ff;
 
-  --accent: #6db6df;
-  --accent-strong: #8ac8ea;
-  --accent-soft: rgba(109, 182, 223, 0.16);
+  --accent: #ef6a76;
+  --accent-strong: #d95461;
+  --accent-soft: rgba(239, 106, 118, 0.18);
 
   --danger: #f1898b;
 
@@ -338,7 +338,7 @@ button {
 .logout-button:hover,
 .theme-button:hover {
   background: var(--accent-soft);
-  border-color: rgba(83, 130, 165, 0.4);
+  border-color: rgba(209, 75, 90, 0.42);
   color: var(--text);
 }
 
@@ -422,7 +422,7 @@ button {
 .room-item:hover,
 .user-item:hover {
   background: var(--accent-soft);
-  border-color: rgba(95, 140, 173, 0.35);
+  border-color: rgba(209, 75, 90, 0.38);
 }
 
 .room-item.is-active {
@@ -663,17 +663,21 @@ button {
 }
 
 .status-icon {
-  width: 0.82rem;
-  height: 0.82rem;
+  width: 1rem;
+  height: 1rem;
 }
 
 .message-status.is-sent .status-icon,
 .message-status.is-delivered .status-icon {
-  color: currentColor;
+  color: #93c5fd;
+}
+
+.message-status.is-sent .status-icon {
+  color: #cbd5e1;
 }
 
 .message-status.is-read .status-icon {
-  color: #7dd3fc;
+  color: #67e8f9;
 }
 
 .chat-composer-wrap {
