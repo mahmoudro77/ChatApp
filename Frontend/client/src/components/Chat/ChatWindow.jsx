@@ -15,7 +15,6 @@ export default function ChatWindow({
   loadingMessages,
 }) {
   const listRef = useRef(null);
-  const endRef = useRef(null);
   const [atBottom, setAtBottom] = useState(true);
 
   const title = useMemo(() => {
@@ -76,7 +75,9 @@ export default function ChatWindow({
   // Auto-scroll when new messages arrive and user is already near bottom.
   useEffect(() => {
     if (!atBottom) return;
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = listRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages.length, atBottom]);
 
   // Infinite scroll: load older when reaching top.
@@ -199,7 +200,6 @@ export default function ChatWindow({
             </div>
           );
         })}
-        <div ref={endRef} />
       </div>
 
       <div className="chat-composer-wrap">

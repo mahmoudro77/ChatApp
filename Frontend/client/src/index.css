@@ -94,7 +94,13 @@ body,
 #root {
   margin: 0;
   width: 100%;
-  min-height: 100svh;
+  height: 100%;
+  min-height: 100%;
+}
+
+html,
+body {
+  overflow: hidden;
 }
 
 body {
@@ -248,7 +254,9 @@ button {
 
 /* Chat layout */
 .chat-layout {
-  height: 100svh;
+  position: fixed;
+  inset: 0;
+  width: 100%;
   display: flex;
   overflow: hidden;
 }
@@ -256,7 +264,7 @@ button {
 .chat-sidebar {
   width: 340px;
   max-width: 92vw;
-  height: 100svh;
+  height: 100%;
   background: var(--surface);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -497,9 +505,10 @@ button {
 .chat-main {
   flex: 1;
   min-width: 0;
-  height: 100svh;
+  height: 100%;
   position: relative;
   overflow: hidden;
+  min-height: 0;
 }
 
 .sidebar-overlay {
@@ -525,13 +534,17 @@ button {
 
 /* Chat window */
 .chat-window {
-  height: 100svh;
+  position: relative;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .chat-header {
+  flex-shrink: 0;
   padding: 14px 18px;
   border-bottom: 1px solid var(--border);
   background: var(--surface-strong);
@@ -561,9 +574,10 @@ button {
 }
 
 .messages-list {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -663,6 +677,8 @@ button {
 }
 
 .chat-composer-wrap {
+  flex-shrink: 0;
+  margin-top: auto;
   padding: 12px;
   border-top: 1px solid var(--border);
   background: var(--surface-strong);
